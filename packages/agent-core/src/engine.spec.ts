@@ -5,6 +5,7 @@ import {
   LEARNER_ANSWER_CHARACTERS,
   TUTOR_LIMITS,
   coerceClockFormat,
+  coercePresenceMode,
   type AIProvider,
   type CompletionRequest,
   type Course,
@@ -44,7 +45,7 @@ describe('FocusLoopEngine', () => {
   });
 
   describe('settings', () => {
-    it('defaults to English, the system theme, the material text shown, and no ambient layer', () => {
+    it('defaults to English, the system theme, the material text shown, a companion presence, and no ambient layer', () => {
       expect(ctx.engine.getSettings()).toEqual({
         locale: 'en',
         theme: 'system',
@@ -54,6 +55,7 @@ describe('FocusLoopEngine', () => {
         reminderTime: '09:00',
         onboarded: false,
         clockFormat: '24h',
+        presenceMode: 'tray',
       });
     });
 
@@ -67,6 +69,7 @@ describe('FocusLoopEngine', () => {
         reminderTime: '09:00',
         onboarded: false,
         clockFormat: '24h',
+        presenceMode: 'tray',
       });
       expect(ctx.engine.getSettings().locale).toBe('zh');
     });
@@ -82,6 +85,7 @@ describe('FocusLoopEngine', () => {
         reminderTime: '09:00',
         onboarded: false,
         clockFormat: '24h',
+        presenceMode: 'tray',
       });
       expect(ctx.engine.getSettings()).toEqual({
         locale: 'zh',
@@ -92,6 +96,7 @@ describe('FocusLoopEngine', () => {
         reminderTime: '09:00',
         onboarded: false,
         clockFormat: '24h',
+        presenceMode: 'tray',
       });
     });
 
@@ -105,6 +110,7 @@ describe('FocusLoopEngine', () => {
         reminderTime: '09:00',
         onboarded: false,
         clockFormat: '24h',
+        presenceMode: 'tray',
       });
       // `app_meta` stores strings, so the value comes back as the word rather than the primitive.
       // A guard that only accepted a real boolean would silently fall back to the default, and the
@@ -123,6 +129,7 @@ describe('FocusLoopEngine', () => {
         reminderTime: '09:00',
         onboarded: false,
         clockFormat: '24h',
+        presenceMode: 'tray',
       });
       // Stored as a word like the preference above, so it has to come back as one.
       expect(ctx.engine.getSettings().ambientSound).toBe(true);
@@ -137,10 +144,29 @@ describe('FocusLoopEngine', () => {
         reminderEnabled: false,
         reminderTime: '09:00',
         onboarded: false,
+        presenceMode: 'tray',
         clockFormat: '12h',
       });
       expect(ctx.engine.getSettings().clockFormat).toBe('12h');
       expect(coerceClockFormat('13h')).toBe('24h');
+    });
+
+    it('starts as a companion and remembers the learner choosing the window instead', () => {
+      expect(ctx.engine.getSettings().presenceMode).toBe('tray');
+      expect(ctx.engine.setPresenceMode('window')).toEqual({
+        locale: 'en',
+        theme: 'system',
+        showMaterialText: true,
+        ambientSound: false,
+        reminderEnabled: false,
+        reminderTime: '09:00',
+        onboarded: false,
+        clockFormat: '24h',
+        presenceMode: 'window',
+      });
+      expect(ctx.engine.getSettings().presenceMode).toBe('window');
+      // A stored value nobody implements is the default, not a mode that half-works.
+      expect(coercePresenceMode('menu-bar')).toBe('tray');
     });
 
     it('ignores a language nobody wrote wording for', () => {

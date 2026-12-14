@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   CLOCK_FORMATS,
   SUPPORTED_LOCALES,
+  presenceShortcutLabel,
   type ClockFormat,
   type Locale,
   type ThemePreference,
@@ -123,6 +124,23 @@ import { I18nService, LOCALE_LABELS } from '../core/i18n/i18n.service';
       </section>
       <section class="general__row">
         <div>
+          <h2 id="presence-title">{{ t('settings.presence') }}</h2>
+          <p>{{ t('settings.presenceHint', { shortcut: shortcutLabel() }) }}</p>
+        </div>
+        <button
+          type="button"
+          class="settings-switch"
+          role="switch"
+          data-testid="presence-toggle"
+          [attr.aria-labelledby]="'presence-title'"
+          [attr.aria-checked]="state.presenceMode() === 'tray'"
+          (click)="togglePresence()"
+        >
+          <span></span>
+        </button>
+      </section>
+      <section class="general__row">
+        <div>
           <h2 id="reminder-title">{{ t('settings.reminder') }}</h2>
           <p>{{ t('settings.reminderHint') }}</p>
           @if (state.reminderEnabled() && reminder.permission() !== 'granted') {
@@ -182,6 +200,10 @@ export class GeneralSettingsComponent {
   protected readonly locales = SUPPORTED_LOCALES;
   protected readonly labels = LOCALE_LABELS;
   protected readonly clockFormats = CLOCK_FORMATS;
+  /** The presence hint names the global shortcut, in this keyboard's own spelling. */
+  protected shortcutLabel(): string {
+    return presenceShortcutLabel(this.state.platform());
+  }
   protected chooseLocale(event: Event): void {
     void this.state.setLocale((event.target as HTMLSelectElement).value as Locale);
   }
@@ -196,6 +218,9 @@ export class GeneralSettingsComponent {
   }
   protected toggleReminder(): void {
     void this.state.setReminderEnabled(!this.state.reminderEnabled());
+  }
+  protected togglePresence(): void {
+    void this.state.setPresenceMode(this.state.presenceMode() === 'tray' ? 'window' : 'tray');
   }
   protected allowNotifications(): void {
     void this.reminder.requestPermission();
