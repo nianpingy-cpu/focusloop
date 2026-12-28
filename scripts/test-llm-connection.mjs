@@ -97,6 +97,10 @@ try {
           ...(model ? { requestedModelAvailable: models.some((item) => item.id === model) } : {}),
         });
       } else {
+        if (!deepseek) {
+          const models = await fetchModelList({ providerId: values.provider, apiKey, baseUrl }).catch(() => null);
+          writeResult({ listed: models?.some((item) => item.id === model) ?? null });
+        }
         const provider = new OpenAICompatibleProvider({
           providerId: values.provider,
           apiKey,
@@ -108,6 +112,14 @@ try {
             if (response.status === 400) {
               const body = await response.clone().text().catch(() => '');
               rejection = [
+                'not a valid model', 'not valid', 'invalid', 'unknown', 'no longer', 'retired',
+                'removed', 'disabled', 'not exist', 'not available', 'no such', 'not allowed',
+                'unsupported', 'only', 'allowed', 'free', 'paid', 'providers', 'no endpoints',
+                'not enabled', 'bad request', 'not registered', 'not compatible', 'required',
+                'not accessible', 'not recognized', 'archived', 'not configured', 'identifier',
+                'not active', 'not served', 'not a chat', 'model id', 'use ', 'not support',
+                'not permitted', 'valid', 'request', 'parameter', 'error', 'code', 'type',
+                'product', 'plan', 'available', 'support', 'route', 'found', 'exist', 'denied',
                 'max_tokens', 'max_completion_tokens', 'temperature', 'unsupported_parameter',
                 'model_not_found', 'invalid_model', 'model', 'deprecat', 'discontinued',
                 'not supported', 'not found', 'unavailable', 'does not exist', 'permission',
