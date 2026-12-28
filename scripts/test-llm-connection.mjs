@@ -86,6 +86,7 @@ try {
     process.exitCode = 1;
   } else {
     let phase = values['list-only'] ? 'discovery' : 'completion';
+    let rejection;
     try {
       if (values['list-only']) {
         const models = await fetchModelList({ providerId: values.provider, apiKey, baseUrl });
@@ -102,6 +103,22 @@ try {
           baseUrl,
           model,
           timeoutMs: 30_000,
+          async fetchImpl(url, init) {
+            const response = await fetch(url, init);
+            if (response.status === 400) {
+              const body = await response.clone().text().catch(() => '');
+              rejection = [
+                'max_tokens', 'max_completion_tokens', 'temperature', 'unsupported_parameter',
+                'model_not_found', 'invalid_model', 'model', 'deprecat', 'discontinued',
+                'not supported', 'not found', 'unavailable', 'does not exist', 'permission',
+                'quota', 'balance', 'credit', 'insufficient', 'expired', 'billing', 'payment',
+                'limit', 'token', 'stream', 'messages', 'content', 'invalid_request_error',
+                'api key', 'region', 'access', 'endpoint', 'policy', 'subscription',
+                '余额', '额度', '欠费', '模型', '下架', '过期', '渠道', '权限', '套餐',
+              ].filter((term) => body.toLowerCase().includes(term));
+            }
+            return response;
+          },
         });
         const result = await provider.complete({ prompt: 'Reply with OK.', maxTokens: 64 });
         writeResult({
@@ -137,6 +154,7 @@ try {
         ok: false,
         reason: error?.reason ?? 'bad-response',
         phase,
+        rejection,
         diagnostic: diagnostics.get(error?.message) ?? 'unclassified',
         ...(typeof status === 'number' ? { status } : {}),
       };
