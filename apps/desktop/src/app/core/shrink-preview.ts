@@ -8,6 +8,7 @@ interface ShrinkApi {
 
 type Notice = 'focus.noShrink' | 'focus.staleShrink' | 'focus.failedShrink' | 'focus.appliedShrink';
 
+/** Holds a preview until the learner cancels or confirms the displayed adjustment. */
 export class ShrinkPreview {
   readonly draft = signal<AdaptiveTaskDraft | null>(null);
   readonly busy = signal(false);
