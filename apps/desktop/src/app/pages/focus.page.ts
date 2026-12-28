@@ -441,10 +441,12 @@ const NOTICE_GAP = 16;
                 }
                 @if (shrink.draft(); as draft) {
                   <section aria-live="polite" data-testid="shrink-preview">
-                    <strong>{{ t('focus.shorter', {
-                      before: draft.sourceEstimatedMinutes.toString(),
-                      after: draft.estimatedMinutes.toString()
-                    }) }}</strong>
+                    <strong>{{
+                      t('focus.shorter', {
+                        before: draft.sourceEstimatedMinutes.toString(),
+                        after: draft.estimatedMinutes.toString(),
+                      })
+                    }}</strong>
                     <p>{{ draft.focus.text }}</p>
                     <button type="button" class="btn" (click)="shrink.cancel()">
                       {{ t('focus.keepStep') }}
@@ -454,8 +456,12 @@ const NOTICE_GAP = 16;
                     </button>
                   </section>
                 } @else {
-                  <button type="button" class="btn btn--quiet" [disabled]="shrink.busy()"
-                    (click)="shrink.preview()">
+                  <button
+                    type="button"
+                    class="btn btn--quiet"
+                    [disabled]="shrink.busy()"
+                    (click)="shrink.preview()"
+                  >
                     {{ t('focus.shrink') }}
                   </button>
                 }

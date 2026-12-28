@@ -34,19 +34,22 @@ describe('ShrinkPreview', () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
-  it.each([true, false])('consumes the reviewed draft once and refreshes for applied=%s', async (applied) => {
-    const { flow, api, refresh } = setup();
-    api.confirmShrink.mockResolvedValue(applied);
-    await Promise.all([flow.preview(), flow.preview()]);
-    expect(api.previewShrink).toHaveBeenCalledTimes(1);
-    expect(api.confirmShrink).not.toHaveBeenCalled();
-    await Promise.all([flow.confirm(), flow.confirm()]);
-    expect(api.confirmShrink).toHaveBeenCalledTimes(1);
-    expect(api.confirmShrink).toHaveBeenCalledWith(draft);
-    expect(refresh).toHaveBeenCalledTimes(1);
-    expect(flow.draft()).toBeNull();
-    expect(flow.notice()).toBe(applied ? 'focus.appliedShrink' : 'focus.staleShrink');
-  });
+  it.each([true, false])(
+    'consumes the reviewed draft once and refreshes for applied=%s',
+    async (applied) => {
+      const { flow, api, refresh } = setup();
+      api.confirmShrink.mockResolvedValue(applied);
+      await Promise.all([flow.preview(), flow.preview()]);
+      expect(api.previewShrink).toHaveBeenCalledTimes(1);
+      expect(api.confirmShrink).not.toHaveBeenCalled();
+      await Promise.all([flow.confirm(), flow.confirm()]);
+      expect(api.confirmShrink).toHaveBeenCalledTimes(1);
+      expect(api.confirmShrink).toHaveBeenCalledWith(draft);
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(flow.draft()).toBeNull();
+      expect(flow.notice()).toBe(applied ? 'focus.appliedShrink' : 'focus.staleShrink');
+    },
+  );
 
   it('rejects a local task change before confirmation', async () => {
     const { flow, api, current } = setup();
