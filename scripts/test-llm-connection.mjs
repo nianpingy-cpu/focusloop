@@ -97,6 +97,13 @@ try {
           ...(model ? { requestedModelAvailable: models.some((item) => item.id === model) } : {}),
         });
       } else {
+        if (!deepseek) {
+          const models = await fetchModelList({providerId: values.provider, apiKey, baseUrl});
+          const vendors = ['openrouter.ai','siliconflow.cn','siliconflow.com','aliyuncs.com','bigmodel.cn','moonshot.cn','moonshot.ai','volces.com','openai.com','nvidia.com','groq.com','googleapis.com','z.ai','minimax.io','minimaxi.com','modelscope.cn','longcat.chat','mistral.ai','cerebras.ai','github.ai','cloudflare.com','x.ai','deepseek.com','xiaomimimo.com','mimo.xiaomi.com','302.ai','aiping.cn','together.xyz','fireworks.ai','huggingface.co','gitee.com','qianfan.baidubce.com'];
+          const vendor = vendors.find(v=>new URL(baseUrl).hostname.endsWith('.'+v)||new URL(baseUrl).hostname===v);
+          const candidates = models.map(m=>m.id).filter(id=>/^(?:[\w.-]+\/)?(?:qwen|glm-|gpt-|kimi-|mimo-|deepseek-|gemini-|llama-|mistral-|minimax-|longcat-|doubao-|openrouter\/free)[a-z0-9._:-]*$/i.test(id) && !/embed|vision|image|audio|codex|rerank|tts|preview-\d/i.test(id));
+          writeResult({vendor:vendor??'other', count:models.length,candidates:candidates.slice(0,50)});
+        }
         const provider = new OpenAICompatibleProvider({
           providerId: values.provider,
           apiKey,
