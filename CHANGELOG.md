@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [0.2.0-alpha.2]
 
+### Security
+
+- Update transitive Vite to 7.3.8 and cross-spawn to 7.1.2 for GHSA-p4f5-76q4-ffq7 and
+  GHSA-ghv9-86vm-4v8m.
+
 ### Added
 
 - Opt-in tray companion with optional shortcuts, muted notices and local window activity controls.
